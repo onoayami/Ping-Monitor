@@ -1,0 +1,22 @@
+# Virtual Environment
+bin/
+lib/
+include/
+share/
+pyvenv.cfg
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packages and Builds
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# macOS
+.DS_Store
+LANmonitor-icon-OLD.icns
+*.zip
