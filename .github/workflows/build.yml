@@ -60,10 +60,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # GitHubの画面でリリースを先に公開した場合は、そこにアプリと説明を追加する
+          # GitHubの画面でリリースを先に公開した場合は、そこにアプリを追加する（説明が空なら説明も）
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" assets/*.zip --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "Ping Monitor $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+            # 手で書いた説明文は上書きしない
+            if [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)" ]; then
+              gh release edit "$GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+            fi
           else
             gh release create "$GITHUB_REF_NAME" assets/*.zip --verify-tag \
               --title "Ping Monitor $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md

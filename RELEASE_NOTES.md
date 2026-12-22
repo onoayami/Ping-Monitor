@@ -1,6 +1,5 @@
-アプリの名前を「LAN Monitor」から「Ping Monitor」に変更しました。機能は v1 と同じです。
-
-**v1 (LAN Monitor) からの更新**: 「アプリケーション」フォルダに `Ping Monitor.app` を入れて開いてください。絵文字などの設定は引き継がれ、LAN Monitor の自動起動は解除されます。古い `LAN Monitor.app` はゴミ箱に入れてください。
+回線の応答速度(Ping)を、メニューバーに絵文字で表示します
+ログイン時に自動で起動し、異常終了しても自動で再起動します(メニューからオフにできます)
 
 **ダウンロード**: Mチップ搭載Macは `Ping-Monitor-AppleSilicon.zip`、Intel Macは `Ping-Monitor-Intel.zip`
 
