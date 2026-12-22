@@ -7,6 +7,26 @@ import AppKit
 import psutil
 import json
 import os
+import sys
+
+import autostart
+
+# 応答がない（切断・エラー）ときに記録しておく値
+PING_ERROR = 9999.0
+
+def ping_status(ping):
+    """Ping値から状態名を決める。アイコンと確認画面の両方で使い、表示が食い違わないようにする"""
+    if ping == 0.0:
+        return "待機"
+    if ping >= PING_ERROR:
+        return "切断"
+    if ping < 20.0:
+        return "爆速"
+    if ping < 60.0:
+        return "普通"
+    if ping < 150.0:
+        return "遅い"
+    return "激遅"
 
 # 注: Dockアイコンを消す処理は setup.py の LSUIElement に任せるので、ここにあった AppKit のおまじないは削除しました。
 
@@ -20,12 +40,17 @@ class PingMonitor(rumps.App):
             "爆速": "🚀",
             "普通": "🐎",
             "遅い": "🐢",
+            "激遅": "🐌",
             "切断": "‼️"
         }
+        self.auto_start = True  # ログイン時の自動起動（初期設定はオン）
         self.load_settings()
         
         # quit_button=None を指定してデフォルトのQuitを隠し、後で独自の終了ボタンを追加します
         super(PingMonitor, self).__init__("LAN Monitor", title=self.emojis["待機"], quit_button=None)
+        
+        self.auto_start_item = rumps.MenuItem("ログイン時に自動起動", callback=self.toggle_auto_start)
+        self.auto_start_item.state = self.auto_start and autostart.can_register()
         
         # 🟢 メニューバーのリスト項目を細かく設定
         self.menu = [
@@ -33,6 +58,7 @@ class PingMonitor(rumps.App):
             None,  # 区切り線
             rumps.MenuItem("Wi-Fi設定を開く", callback=self.open_wifi_settings),
             rumps.MenuItem("絵文字の設定", callback=self.open_settings),
+            self.auto_start_item,
             None,  # 区切り線
             rumps.MenuItem("LAN Monitor を終了", callback=self.clean_quit)
         ]
@@ -53,8 +79,9 @@ class PingMonitor(rumps.App):
         if os.path.exists(self.config_file):
             try:
                 with open(self.config_file, "r", encoding="utf-8") as f:
-                    saved_emojis = json.load(f)
-                    self.emojis.update(saved_emojis)
+                    saved = json.load(f)
+                self.auto_start = bool(saved.pop("自動起動", True))
+                self.emojis.update({k: v for k, v in saved.items() if k in self.emojis})
             except Exception:
                 pass
 
@@ -62,9 +89,26 @@ class PingMonitor(rumps.App):
         # 設定ファイルに保存する
         try:
             with open(self.config_file, "w", encoding="utf-8") as f:
-                json.dump(self.emojis, f, ensure_ascii=False, indent=4)
+                json.dump({**self.emojis, "自動起動": self.auto_start}, f, ensure_ascii=False, indent=4)
         except Exception:
             pass
+
+    def toggle_auto_start(self, sender):
+        if not autostart.can_register():
+            rumps.alert("自動起動を設定できません", "LAN Monitor.app を「アプリケーション」フォルダに移動してから、開き直してください。")
+            return
+        enable = not self.auto_start
+        try:
+            if enable:
+                autostart.write_plist()
+            else:
+                autostart.remove_plist()
+        except OSError as e:
+            rumps.alert("自動起動を変更できませんでした", str(e))
+            return
+        self.auto_start = enable
+        sender.state = enable
+        self.save_settings()
 
     def open_settings(self, sender):
         alert = AppKit.NSAlert.alloc().init()
@@ -73,8 +117,8 @@ class PingMonitor(rumps.App):
         alert.addButtonWithTitle_("保存")
         alert.addButtonWithTitle_("キャンセル")
 
-        # 5つの入力欄用のビューを作成 (幅220, 高さ160)
-        view = AppKit.NSView.alloc().initWithFrame_(((0, 0), (220, 160)))
+        # 6つの入力欄用のビューを作成 (幅220, 高さ190)
+        view = AppKit.NSView.alloc().initWithFrame_(((0, 0), (220, 190)))
         
         fields = []
         labels = [
@@ -82,10 +126,11 @@ class PingMonitor(rumps.App):
             ("爆速", "(2) 爆速 (<20ms):"), 
             ("普通", "(3) 普通 (<60ms):"), 
             ("遅い", "(4) 遅い (<150ms):"), 
-            ("切断", "(5) 切断・エラー:")
+            ("激遅", "(5) 激遅 (150ms〜):"), 
+            ("切断", "(6) 切断・エラー:")
         ]
         
-        y = 130
+        y = 160
         for key, text in labels:
             # ラベル (左側) - 背景を透明にし、編集不可に設定
             lbl = AppKit.NSTextField.alloc().initWithFrame_(((0, y), (130, 20)))
@@ -145,12 +190,12 @@ class PingMonitor(rumps.App):
                     if match:
                         self.current_ping_ms = float(match.group(1))
                     else:
-                        self.current_ping_ms = 9999.0
+                        self.current_ping_ms = PING_ERROR
                 else:
-                    self.current_ping_ms = 9999.0
+                    self.current_ping_ms = PING_ERROR
             except Exception:
                 # オフラインなどでエラーになった時
-                self.current_ping_ms = 9999.0
+                self.current_ping_ms = PING_ERROR
             
             # 2秒おきにもう一度Pingを打つ
             time.sleep(2)
@@ -163,16 +208,7 @@ class PingMonitor(rumps.App):
         ping = self.current_ping_ms
         
         # Ping値に応じて表示する絵文字を判定
-        if ping == 0.0:
-            new_title = self.emojis["待機"]
-        elif ping < 20.0:
-            new_title = self.emojis["爆速"]
-        elif ping < 60.0:
-            new_title = self.emojis["普通"]
-        elif ping < 150.0:
-            new_title = self.emojis["遅い"]
-        else:
-            new_title = self.emojis["切断"]
+        new_title = self.emojis[ping_status(ping)]
 
         # 🌟 [超軽量化] 別の絵文字に変わるタイミングでしか描画しない（無駄な更新をストップ）
         if self.title != new_title:
@@ -184,25 +220,25 @@ class PingMonitor(rumps.App):
     def show_ping(self, sender):
         ping = self.current_ping_ms
         
-        if ping == 0.0:
-            title = "確認中..."
+        status = ping_status(ping)
+        emoji = self.emojis[status]  # メニューバーと同じ絵文字を使う
+        
+        if status == "待機":
+            title = f"{emoji} 確認中..."
             message = "Pingの測定を準備中です。少し待ってから再度お試しください。"
-        elif ping >= 9999.0:
-            title = "接続エラー"
+        elif status == "切断":
+            title = f"{emoji} 接続エラー"
             message = "インターネット回線が切断されているか、応答がありません。"
         else:
             # 速度に応じたメッセージ
-            if ping < 20.0:
-                comment = "爆速です🔥🚀"
-            elif ping < 60.0:
-                comment = "普通です。通信問題なしです🐳✨"
-            elif ping < 150.0:
-                comment = "少しラグがあるかもしれません🐢"
-            else:
-                comment = "かなり遅いかもしれません...🐌"
-                
+            comment = {
+                "爆速": "爆速です",
+                "普通": "普通です。通信問題なしです",
+                "遅い": "少しラグがあるかもしれません",
+                "激遅": "かなり遅いかもしれません...",
+            }[status]
             title = "現在のPing値"
-            message = f"【 {ping:.1f} ms 】\n\n{comment}"
+            message = f"【 {ping:.1f} ms 】\n\n{comment}{emoji}"
 
         alert = AppKit.NSAlert.alloc().init()
         alert.setMessageText_(title)
@@ -231,4 +267,8 @@ class PingMonitor(rumps.App):
                 rumps.alert("エラー", "Wi-Fi設定画面を開けませんでした。")
 
 if __name__ == "__main__":
-    PingMonitor().run()
+    app = PingMonitor()
+    # 自動起動がオンなら、起動をmacOS（launchd）に任せる。異常終了しても自動で再起動される
+    if app.auto_start and autostart.hand_over():
+        sys.exit(0)
+    app.run()
