@@ -60,4 +60,4 @@ pip install 'setuptools<80' py2app rumps psutil
 python setup.py py2app
 ```
 
-`setup.py` の `VERSION` と `RELEASE_NOTES.md` を更新し、`v1.0.0` のようなタグをpushすると、GitHub Actionsがビルドしてリリースを作成します。
+`setup.py` の `VERSION` と `RELEASE_NOTES.md` を更新し、`v1` のようなタグをpushすると、GitHub Actionsがビルドしてリリースを作成します。

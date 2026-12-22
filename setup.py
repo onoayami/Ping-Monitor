@@ -1,7 +1,7 @@
 from setuptools import setup
 import glob
 
-VERSION = '1.0.0'
+VERSION = '1'
 APP = ['runnet.py']
 # 画像ファイル（up1down1.png など）やアイコンファイルをまとめてアプリに含める
 DATA_FILES = glob.glob('*.png') + ['LANmonitor-icon.icns']
