@@ -1,9 +1,7 @@
-最初のリリースです。
+アプリの名前を「LAN Monitor」から「Ping Monitor」に変更しました。機能は v1 と同じです。
 
-- 回線の応答速度(Ping)を、メニューバーに絵文字で表示します
-- 150ms以上でもつながっている場合は「切断 ‼️」ではなく「激遅 🐌」と表示し、Ping値の確認画面と一致させました
-- ログイン時に自動で起動し、異常終了しても自動で再起動します(メニューからオフにできます)
+**v1 (LAN Monitor) からの更新**: 「アプリケーション」フォルダに `Ping Monitor.app` を入れて開いてください。絵文字などの設定は引き継がれ、LAN Monitor の自動起動は解除されます。古い `LAN Monitor.app` はゴミ箱に入れてください。
 
-**ダウンロード**: Mチップ搭載Macは `LAN-Monitor-AppleSilicon.zip`、Intel Macは `LAN-Monitor-Intel.zip`
+**ダウンロード**: Mチップ搭載Macは `Ping-Monitor-AppleSilicon.zip`、Intel Macは `Ping-Monitor-Intel.zip`
 
 Appleの公証を受けていないため、初回だけ許可の操作が必要です。手順は README をご覧ください。

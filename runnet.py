@@ -47,7 +47,7 @@ class PingMonitor(rumps.App):
         self.load_settings()
         
         # quit_button=None を指定してデフォルトのQuitを隠し、後で独自の終了ボタンを追加します
-        super(PingMonitor, self).__init__("LAN Monitor", title=self.emojis["待機"], quit_button=None)
+        super(PingMonitor, self).__init__("Ping Monitor", title=self.emojis["待機"], quit_button=None)
         
         self.auto_start_item = rumps.MenuItem("ログイン時に自動起動", callback=self.toggle_auto_start)
         self.auto_start_item.state = self.auto_start and autostart.can_register()
@@ -60,7 +60,7 @@ class PingMonitor(rumps.App):
             rumps.MenuItem("絵文字の設定", callback=self.open_settings),
             self.auto_start_item,
             None,  # 区切り線
-            rumps.MenuItem("LAN Monitor を終了", callback=self.clean_quit)
+            rumps.MenuItem("Ping Monitor を終了", callback=self.clean_quit)
         ]
         
         # 📡 Ping値（初期値は0）
@@ -95,7 +95,7 @@ class PingMonitor(rumps.App):
 
     def toggle_auto_start(self, sender):
         if not autostart.can_register():
-            rumps.alert("自動起動を設定できません", "LAN Monitor.app を「アプリケーション」フォルダに移動してから、開き直してください。")
+            rumps.alert("自動起動を設定できません", "Ping Monitor.app を「アプリケーション」フォルダに移動してから、開き直してください。")
             return
         enable = not self.auto_start
         try:
@@ -267,6 +267,7 @@ class PingMonitor(rumps.App):
                 rumps.alert("エラー", "Wi-Fi設定画面を開けませんでした。")
 
 if __name__ == "__main__":
+    autostart.remove_old_version()
     app = PingMonitor()
     # 自動起動がオンなら、起動をmacOS（launchd）に任せる。異常終了しても自動で再起動される
     if app.auto_start and autostart.hand_over():

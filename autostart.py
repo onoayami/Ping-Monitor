@@ -7,9 +7,11 @@ import time
 
 import AppKit
 
-LABEL = "com.onoayami.lanmonitor"
+LABEL = "com.onoayami.pingmonitor"
 PLIST_PATH = os.path.expanduser(f"~/Library/LaunchAgents/{LABEL}.plist")
-LAUNCHD_ENV = "LANMONITOR_LAUNCHD"  # launchd から起動されたことを示す目印
+OLD_LABEL = "com.onoayami.lanmonitor"  # 旧名「LAN Monitor」(v1) の登録名
+OLD_PLIST_PATH = os.path.expanduser(f"~/Library/LaunchAgents/{OLD_LABEL}.plist")
+LAUNCHD_ENV = "PINGMONITOR_LAUNCHD"  # launchd から起動されたことを示す目印
 
 
 def _executable():
@@ -54,6 +56,17 @@ def remove_plist():
 
 def _launchctl(*args):
     return subprocess.run(["launchctl", *args], capture_output=True, timeout=10).returncode == 0
+
+
+def remove_old_version():
+    """旧名「LAN Monitor」の自動起動を解除して終了させる（新旧が同時に動かないように）"""
+    if not can_register() or not os.path.exists(OLD_PLIST_PATH):
+        return
+    try:
+        os.remove(OLD_PLIST_PATH)
+        _launchctl("bootout", f"gui/{os.getuid()}/{OLD_LABEL}")
+    except (OSError, subprocess.SubprocessError):
+        pass
 
 
 def hand_over():

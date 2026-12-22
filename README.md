@@ -1,4 +1,4 @@
-# LAN Monitor
+# Ping Monitor
 
 インターネット回線の応答速度(Ping)を、Macのメニューバーに絵文字で表示する常駐アプリです。
 
@@ -18,9 +18,9 @@
 ## インストール
 
 1. [Releases](https://github.com/onoayami/Ping-Monitor/releases/latest) からzipをダウンロードして展開します。
-   - Mチップ搭載Mac: `LAN-Monitor-AppleSilicon.zip`
-   - Intel Mac: `LAN-Monitor-Intel.zip`
-2. `LAN Monitor.app` を「アプリケーション」フォルダに移動します。
+   - Mチップ搭載Mac: `Ping-Monitor-AppleSilicon.zip`
+   - Intel Mac: `Ping-Monitor-Intel.zip`
+2. `Ping Monitor.app` を「アプリケーション」フォルダに移動します。
 3. アプリを開きます。Appleの公証を受けていないため、初回は警告が出ます。警告を閉じ、「システム設定」→「プライバシーとセキュリティ」の「このまま開く」を押してください。
 
 ## メニュー
@@ -29,7 +29,7 @@
 - **Wi-Fi設定を開く**: macOSのWi-Fi設定を開きます
 - **絵文字の設定**: 状態ごとの絵文字を変更します
 - **ログイン時に自動起動**: 自動起動のオン・オフを切り替えます
-- **LAN Monitor を終了**: アプリを終了します
+- **Ping Monitor を終了**: アプリを終了します
 
 ## 自動起動と常時起動
 
@@ -41,7 +41,7 @@
 ## アンインストール
 
 1. メニューの「ログイン時に自動起動」をオフにして、アプリを終了します。
-2. `LAN Monitor.app` をゴミ箱に入れます。
+2. `Ping Monitor.app` をゴミ箱に入れます。
 3. 設定も消す場合は `~/.pingmonitor_settings.json` を削除します。
 
 ## 開発

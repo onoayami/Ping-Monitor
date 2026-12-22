@@ -37,11 +37,11 @@ jobs:
         run: bash .github/smoke_test.sh
       - name: Zip app
         run: |
-          codesign --verify --deep "dist/LAN Monitor.app"
-          ditto -c -k --keepParent "dist/LAN Monitor.app" "LAN-Monitor-${{ matrix.arch }}.zip"
+          codesign --verify --deep "dist/Ping Monitor.app"
+          ditto -c -k --keepParent "dist/Ping Monitor.app" "Ping-Monitor-${{ matrix.arch }}.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: LAN-Monitor-${{ matrix.arch }}
+          name: Ping-Monitor-${{ matrix.arch }}
           path: '*.zip'
 
   release:
@@ -63,8 +63,8 @@ jobs:
           # GitHubの画面でリリースを先に公開した場合は、そこにアプリと説明を追加する
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" assets/*.zip --clobber
-            gh release edit "$GITHUB_REF_NAME" --title "LAN Monitor $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+            gh release edit "$GITHUB_REF_NAME" --title "Ping Monitor $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
           else
             gh release create "$GITHUB_REF_NAME" assets/*.zip --verify-tag \
-              --title "LAN Monitor $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+              --title "Ping Monitor $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
           fi
